@@ -182,12 +182,18 @@ const upload = multer({ dest: 'uploads/' });
 const mmToPt = 2.834645669;
 const pageWidth = 595.28;
 const pageHeight = 841.89;
-
+const marginTop = 50; // Adjust this value (points from top)
+const marginLeft = 20;
 const positions = {
-    registerNumber: { x: 28 * mmToPt, y: pageHeight - 48.5 * mmToPt },
-    introducedBy: { x: 83 * mmToPt, y: pageHeight - 48.5 * mmToPt },
+    // registerNumber: { x: 28 * mmToPt, y: pageHeight - 8.5 * mmToPt },
+    // introducedBy: { x: 83 * mmToPt, y: pageHeight - 48.5 * mmToPt },
+    registerNumber: { x: marginLeft + 28 * mmToPt, y: pageHeight - marginTop - 48.5 * mmToPt },
+    introducedBy: { x: marginLeft + 83 * mmToPt, y: pageHeight - marginTop - 48.5 * mmToPt },
+
     inam: { x: 17 * mmToPt, y: pageHeight - 56.4 * mmToPt },
-    name: { x: 18 * mmToPt, y: pageHeight - 64 * mmToPt },
+    // name: { x: 18 * mmToPt, y: pageHeight - 64 * mmToPt },
+    name: { x: 18 * mmToPt, y: pageHeight - 64 * mmToPt - 10 },  // Adjust +10 or -10
+
     city: { x: 27 * mmToPt, y: pageHeight - 73.8 * mmToPt },
     dob: { x: 30 * mmToPt, y: pageHeight - 84 * mmToPt },
     time: { x: 84 * mmToPt, y: pageHeight - 84 * mmToPt },
@@ -250,7 +256,11 @@ app.post('/generate-pdf', upload.single('photo'), async (req, res) => {
         const pdfBytes = fs.readFileSync('template.pdf');
         const pdfDoc = await PDFDocument.load(pdfBytes);
         const page = pdfDoc.getPages()[0];
-        const color = req.body.gender === 'male' ? rgb(0.6, 0.3, 0.68) : rgb(0, 0.5, 0);
+
+        const { width, height } = page.getSize();
+        console.log('Page size:', width, height);
+
+        const color = req.body.gender === 'male' ? rgb(0.5, 0.25, 0) : rgb(0, 0.5, 0);
 
         // Add text
         Object.keys(positions).forEach(key => {
